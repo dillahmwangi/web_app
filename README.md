@@ -1,70 +1,235 @@
-# Getting Started with Create React App
+# Pesapal Junior Dev Challenge – Custom RDBMS
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Overview
 
-## Available Scripts
+This project is a complete implementation of a **simple relational database management system (RDBMS)** built from scratch, together with a **web application** that demonstrates how the database can be used in practice.
 
-In the project directory, you can run:
+The goal of the challenge is not to build a production-grade database, but to clearly demonstrate:
 
-### `npm start`
+* Understanding of core database concepts
+* Ability to design systems from first principles
+* Clear thinking, correctness, and determination
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+This repository contains:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+1. A **custom SQL-like database engine** (Python)
+2. An **interactive REPL** for executing SQL commands
+3. A **backend API** that exposes the database to the web
+4. A **React frontend** that demonstrates CRUD operations and SQL JOINs
 
-### `npm test`
+---
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Features Implemented
 
-### `npm run build`
+### 1. Custom Database Engine
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The database engine supports the following:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+* Table creation with column definitions
+* Column data types (`INT`, `TEXT`)
+* Primary key constraints
+* Unique column constraints
+* CRUD operations:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+  * `INSERT`
+  * `SELECT`
+  * `UPDATE`
+  * `DELETE`
+* Basic indexing for faster lookups
+* `WHERE` filtering
+* `INNER JOIN` between tables
 
-### `npm run eject`
+The engine parses SQL-like commands and executes them against in-memory data structures.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 2. SQL-like Interface (REPL)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+An interactive REPL allows users to run SQL commands directly:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```sql
+CREATE TABLE users (id INT PRIMARY, name TEXT UNIQUE, age INT);
+INSERT INTO users VALUES (1, "Mwangi", 22);
+SELECT * FROM users;
+UPDATE users SET age = 23 WHERE id = 1;
+DELETE FROM users WHERE id = 1;
+```
 
-## Learn More
+This interface closely mirrors real SQL syntax while remaining simple and readable.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+---
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### 3. INNER JOIN Support
 
-### Code Splitting
+The engine supports basic INNER JOIN queries using table-qualified column names:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```sql
+SELECT * FROM users
+INNER JOIN orders
+ON users.id = orders.user_id;
+```
 
-### Analyzing the Bundle Size
+Internally, the engine:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+* Parses the JOIN clause
+* Matches rows based on join keys
+* Produces a combined result set with prefixed column names
 
-### Making a Progressive Web App
+This demonstrates understanding of relational joins without relying on an external database.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+---
 
-### Advanced Configuration
+### 4. Backend API (Flask)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+A lightweight Flask API exposes the database engine to the frontend.
 
-### Deployment
+Key endpoints:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+* `GET /users` – Fetch all users
+* `POST /users` – Create a new user
+* `PUT /users/<id>` – Update a user
+* `DELETE /users/<id>` – Delete a user
+* `POST /join` – Execute a dynamic INNER JOIN
 
-### `npm run build` fails to minify
+Example JOIN request payload:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```json
+{
+  "left_table": "users",
+  "right_table": "orders",
+  "left_column": "id",
+  "right_column": "user_id"
+}
+```
+
+The API dynamically builds an SQL query and executes it through the custom engine.
+
+---
+
+### 5. Frontend (React)
+
+The React frontend serves as a **demonstration UI**, not a full production system.
+
+It showcases:
+
+* Creating users
+* Viewing users in a structured table
+* Updating and deleting records
+* Executing dynamic SQL INNER JOINs
+* Displaying JOIN results in tabular form
+* Previewing the generated SQL query
+
+The frontend communicates exclusively with the backend API and does not use any external database.
+
+---
+
+## Project Structure
+
+```
+pesapal_challenge/
+│
+├── database_rdbms/
+│   ├── engine.py        # Database execution engine
+│   ├── table.py         # Table implementation
+│   ├── parser.py        # SQL parser
+│   └── repl.py          # Interactive REPL
+│
+├── backend_api/
+│   └── app.py           # Flask API
+│
+├── web_app/
+│   ├── src/
+│   │   ├── App.js       # React UI
+│   │   └── api.js       # API calls
+│   └── package.json
+│
+└── README.md
+```
+
+---
+
+## How to Run the Project
+
+### 1. Run the Database REPL
+
+```bash
+cd database_rdbms
+python repl.py
+```
+
+---
+
+### 2. Run the Backend API
+
+```bash
+cd backend_api
+python app.py
+```
+
+The API runs on:
+
+```
+http://127.0.0.1:5000
+```
+
+---
+
+### 3. Run the Frontend
+
+```bash
+cd web_app
+npm install
+npm start
+```
+
+The frontend runs on:
+
+```
+http://localhost:3000
+```
+
+---
+
+## Design Decisions
+
+* **No external database**: All data storage is handled by the custom engine
+* **SQL-first interface**: The engine prioritizes SQL-like syntax over ORM-style APIs
+* **Clarity over completeness**: The system focuses on correctness and readability
+* **Dynamic JOIN execution**: Joins are not hardcoded and are built from user input
+
+---
+
+## Limitations (By Design)
+
+This project intentionally omits:
+
+* Disk persistence
+* Query optimization beyond basic indexing
+* Advanced SQL features (GROUP BY, ORDER BY, subqueries)
+* Authentication and authorization
+
+These were excluded to keep the focus on core database principles.
+
+---
+
+## Why This Meets the Challenge Requirements
+
+✔ Custom RDBMS implementation
+✔ SQL-like interface
+✔ CRUD operations
+✔ Primary and unique key constraints
+✔ Indexing
+✔ JOIN support
+✔ Interactive REPL
+✔ Web application demonstrating database usage
+
+---
+
+## Attribution
+
+This project was implemented as part of the **Pesapal Junior Dev Challenge ’26**.
+
+AI tools were used for guidance and iteration, but all system design, logic, and integration decisions were made deliberately by the author.
+
+
+
